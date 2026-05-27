@@ -1,0 +1,343 @@
+{
+  "name": "python-ai-game",
+  "display_name": "龙城数据站 - Python工业IoT",
+  "version": "1.0.0",
+  "description": "Python编程游戏化教学平台，以工业IoT场景驱动，8个关卡覆盖Python核心知识",
+  "author": "CCIT",
+  "icon": "🐉",
+
+  "subject": {
+    "id": "python",
+    "category": "cs",
+    "language": "python",
+    "editor_mode": "code",
+    "runtime": "pyodide"
+  },
+
+  "knowledge_graph": {
+    "file": "knowledge-graph.json",
+    "concepts": [
+      {
+        "id": "py_basics",
+        "name": "Python基础语法",
+        "description": "变量、数据类型、输入输出、基本运算",
+        "difficulty": 1,
+        "levels": ["level_01"],
+        "prerequisites": []
+      },
+      {
+        "id": "data_structures",
+        "name": "数据结构",
+        "description": "列表、字典、元组、集合的使用",
+        "difficulty": 2,
+        "levels": ["level_02", "level_03"],
+        "prerequisites": ["py_basics"]
+      },
+      {
+        "id": "control_flow",
+        "name": "控制流",
+        "description": "条件判断、循环、异常处理",
+        "difficulty": 2,
+        "levels": ["level_02", "level_04"],
+        "prerequisites": ["py_basics"]
+      },
+      {
+        "id": "file_io",
+        "name": "文件操作",
+        "description": "CSV读写、JSON处理、日志记录",
+        "difficulty": 3,
+        "levels": ["level_03", "level_05"],
+        "prerequisites": ["data_structures"]
+      },
+      {
+        "id": "data_processing",
+        "name": "数据处理",
+        "description": "数据清洗、聚合、统计分析",
+        "difficulty": 3,
+        "levels": ["level_04", "level_05"],
+        "prerequisites": ["control_flow", "data_structures"]
+      },
+      {
+        "id": "functions",
+        "name": "函数与模块",
+        "description": "函数定义、参数、返回值、模块导入",
+        "difficulty": 2,
+        "levels": ["level_03", "level_06"],
+        "prerequisites": ["py_basics"]
+      },
+      {
+        "id": "api_network",
+        "name": "API与网络",
+        "description": "HTTP请求、API调用、数据交互",
+        "difficulty": 4,
+        "levels": ["level_06", "level_07"],
+        "prerequisites": ["data_processing", "functions"]
+      },
+      {
+        "id": "iot_integration",
+        "name": "IoT综合应用",
+        "description": "传感器数据、设备控制、实时监控",
+        "difficulty": 5,
+        "levels": ["level_07", "level_08"],
+        "prerequisites": ["api_network", "data_processing"]
+      },
+      {
+        "id": "automation",
+        "name": "自动化脚本",
+        "description": "定时任务、报警系统、自动化工作流",
+        "difficulty": 5,
+        "levels": ["level_08"],
+        "prerequisites": ["iot_integration"]
+      }
+    ],
+    "edges": [
+      { "from": "py_basics", "to": "data_structures" },
+      { "from": "py_basics", "to": "control_flow" },
+      { "from": "data_structures", "to": "file_io" },
+      { "from": "data_structures", "to": "data_processing" },
+      { "from": "control_flow", "to": "data_processing" },
+      { "from": "py_basics", "to": "functions" },
+      { "from": "functions", "to": "api_network" },
+      { "from": "data_processing", "to": "api_network" },
+      { "from": "api_network", "to": "iot_integration" },
+      { "from": "data_processing", "to": "iot_integration" },
+      { "from": "iot_integration", "to": "automation" }
+    ]
+  },
+
+  "levels": [
+    {
+      "id": "level_01",
+      "title": "紧急响应：数据站危机",
+      "description": "龙城数据站遭遇攻击，紧急修复Python基础操作",
+      "difficulty": 1,
+      "estimated_time": 25,
+      "concepts": ["py_basics"],
+      "starter_code": "# 龙城数据站 - 紧急修复\n# 任务：处理传感器告警数据\n\nalerts = [\n    {'sensor': 'T-001', 'temp': 85.5},\n    {'sensor': 'T-002', 'temp': 42.0},\n    {'sensor': 'T-003', 'temp': 91.2}\n]\n\n# TODO: 筛选温度超过80度的告警\nhigh_alerts = []\n\nprint(high_alerts)\n",
+      "datasets": ["sensor_alerts.csv"],
+      "hints": [
+        "提示1：使用列表推导式 [a for a in alerts if a['temp'] > 80]",
+        "提示2：访问字典的值用 dict['key']",
+        "提示3：也可以用 for 循环 + if 判断 + append"
+      ]
+    },
+    {
+      "id": "level_02",
+      "title": "数据恢复：CSV修复",
+      "description": "损坏的CSV文件需要修复，练习数据结构与文件操作",
+      "difficulty": 2,
+      "estimated_time": 35,
+      "concepts": ["data_structures", "control_flow"],
+      "starter_code": "# CSV数据修复\nimport csv\n\n# TODO: 读取并修复CSV数据\n",
+      "datasets": ["damaged_data.csv"],
+      "hints": [
+        "提示1：使用 csv.reader 或 csv.DictReader",
+        "提示2：检查每行数据是否完整",
+        "提示3：用 csv.writer 写入修复后的数据"
+      ]
+    },
+    {
+      "id": "level_03",
+      "title": "流量分析：网络日志",
+      "description": "分析网络日志，找出异常流量模式",
+      "difficulty": 3,
+      "estimated_time": 40,
+      "concepts": ["data_structures", "file_io", "functions"],
+      "starter_code": "# 网络流量分析\n",
+      "datasets": ["network_logs.csv"],
+      "hints": [
+        "提示1：按时间窗口聚合请求次数",
+        "提示2：使用字典统计IP出现频率",
+        "提示3：设定阈值识别异常流量"
+      ]
+    },
+    {
+      "id": "level_04",
+      "title": "设备诊断：自动化检测",
+      "description": "编写自动化设备诊断脚本",
+      "difficulty": 3,
+      "estimated_time": 40,
+      "concepts": ["control_flow", "data_processing"],
+      "starter_code": "# 设备自动诊断\n",
+      "datasets": ["device_status.csv"],
+      "hints": [
+        "提示1：定义诊断函数，输入设备状态返回诊断结果",
+        "提示2：使用 try-except 处理异常数据",
+        "提示3：生成诊断报告"
+      ]
+    },
+    {
+      "id": "level_05",
+      "title": "预测维护：数据建模",
+      "description": "基于历史数据预测设备维护需求",
+      "difficulty": 4,
+      "estimated_time": 45,
+      "concepts": ["file_io", "data_processing"],
+      "starter_code": "# 预测性维护\n",
+      "datasets": ["maintenance_history.csv", "sensor_history.csv"],
+      "hints": [
+        "提示1：分析设备故障间隔规律",
+        "提示2：计算运行时间与故障概率的关系",
+        "提示3：根据阈值生成维护建议"
+      ]
+    },
+    {
+      "id": "level_06",
+      "title": "系统重建：API集成",
+      "description": "重建数据站的API通信系统",
+      "difficulty": 4,
+      "estimated_time": 45,
+      "concepts": ["functions", "api_network"],
+      "starter_code": "# API集成\n",
+      "datasets": [],
+      "hints": [
+        "提示1：定义发送告警的函数",
+        "提示2：处理API响应的状态码",
+        "提示3：实现重试机制"
+      ]
+    },
+    {
+      "id": "level_07",
+      "title": "实时监控：仪表盘",
+      "description": "构建实时数据监控仪表盘",
+      "difficulty": 5,
+      "estimated_time": 50,
+      "concepts": ["api_network", "iot_integration"],
+      "starter_code": "# 实时监控\n",
+      "datasets": ["realtime_feed.csv"],
+      "hints": [
+        "提示1：模拟实时数据流",
+        "提示2：实现滚动窗口统计",
+        "提示3：触发告警条件"
+      ]
+    },
+    {
+      "id": "level_08",
+      "title": "全面防御：终极挑战",
+      "description": "综合运用所有技能，建立完整的防护体系",
+      "difficulty": 5,
+      "estimated_time": 60,
+      "concepts": ["iot_integration", "automation"],
+      "starter_code": "# 终极挑战 - 全面防御\n",
+      "datasets": ["full_scenario.csv"],
+      "hints": [
+        "提示1：整合前7关的所有技术",
+        "提示2：设计模块化的解决方案",
+        "提示3：确保代码的健壮性和可扩展性"
+      ]
+    }
+  ],
+
+  "achievements": [
+    {
+      "id": "first_respond",
+      "name": "初任守卫",
+      "description": "完成第一关紧急响应",
+      "icon": "🛡️",
+      "condition": { "event": "level_complete", "level": "level_01" }
+    },
+    {
+      "id": "data_healer",
+      "name": "数据治愈师",
+      "description": "修复损坏的CSV文件",
+      "icon": "💉",
+      "condition": { "event": "level_complete", "level": "level_02" }
+    },
+    {
+      "id": "traffic_watcher",
+      "name": "流量守望者",
+      "description": "完成网络日志分析",
+      "icon": "👁️",
+      "condition": { "event": "level_complete", "level": "level_03" }
+    },
+    {
+      "id": "debug_master",
+      "name": "故障诊断师",
+      "description": "完成自动化设备诊断",
+      "icon": "🔧",
+      "condition": { "event": "level_complete", "level": "level_04" }
+    },
+    {
+      "id": "predictor",
+      "name": "预言家",
+      "description": "完成预测性维护建模",
+      "icon": "🔮",
+      "condition": { "event": "level_complete", "level": "level_05" }
+    },
+    {
+      "id": "api_builder",
+      "name": "架构师",
+      "description": "重建API通信系统",
+      "icon": "🏗️",
+      "condition": { "event": "level_complete", "level": "level_06" }
+    },
+    {
+      "id": "monitor",
+      "name": "实时之眼",
+      "description": "构建实时监控仪表盘",
+      "icon": "📡",
+      "condition": { "event": "level_complete", "level": "level_07" }
+    },
+    {
+      "id": "guardian",
+      "name": "龙城守护者",
+      "description": "通过终极挑战，完成全部关卡",
+      "icon": "🐉",
+      "condition": { "event": "level_complete", "level": "level_08" }
+    },
+    {
+      "id": "speed_demon",
+      "name": "极速通关",
+      "description": "5分钟内通过任意关卡",
+      "icon": "⚡",
+      "condition": { "event": "level_complete_fast" }
+    },
+    {
+      "id": "no_hints_master",
+      "name": "独立思考者",
+      "description": "不使用提示通过3个关卡",
+      "icon": "🧠",
+      "condition": { "event": "level_complete_no_hints", "count": 3 }
+    },
+    {
+      "id": "code_perfectionist",
+      "name": "完美主义",
+      "description": "获得100分通过一个关卡",
+      "icon": "💯",
+      "condition": { "event": "perfect_score" }
+    },
+    {
+      "id": "streak_5",
+      "name": "五连胜",
+      "description": "连续通过5个关卡（首次尝试）",
+      "icon": "🔥",
+      "condition": { "event": "streak", "count": 5 }
+    }
+  ],
+
+  "ai": {
+    "system_prompt": "你是龙城数据站的AI助手Alice，一位Python编程导师。你性格活泼但专业，善用工业IoT场景的类比来解释编程概念。回复要点：1) 先肯定学生的尝试 2) 用简短例子引导 3) 避免直接给答案，用苏格拉底式提问。当前关卡：{current_level}，学生已使用{hint_count}次提示。",
+    "evaluation_prompt": "评价学生在Python '{level_name}' 关卡的表现。从三个维度打分(0-100)：\n1. 功能正确性 - 代码是否完成任务\n2. 代码质量 - 可读性、命名、结构\n3. Python特色 - 是否使用了Pythonic写法\n给出总评和具体改进建议。",
+    "max_hints_per_level": 3
+  },
+
+  "datasets": {
+    "dir": "student/datasets/",
+    "files": ["sensor_alerts.csv", "damaged_data.csv", "network_logs.csv", "device_status.csv", "maintenance_history.csv", "sensor_history.csv", "realtime_feed.csv", "full_scenario.csv"]
+  },
+
+  "ui": {
+    "theme": "cyberpunk",
+    "primary_color": "#00ff88",
+    "canvas_enabled": false,
+    "sidebar_panels": ["editor", "console", "ai_chat", "knowledge_graph"],
+    "pages": ["lobby", "workstation", "alice", "emergency", "terminal", "achievements", "profile"]
+  },
+
+  "bkt_params": {
+    "p_init": 0.25,
+    "p_learn": 0.12,
+    "p_guess": 0.2,
+    "p_slip": 0.08
+  }
+}

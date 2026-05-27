@@ -1,0 +1,336 @@
+{
+  "name": "embedded-ai-game",
+  "display_name": "嵌入式AI实验台",
+  "version": "1.0.0",
+  "description": "嵌入式系统游戏化教学平台，5个Canvas物理场景+虚拟MCU+C-like转译引擎",
+  "author": "CCIT",
+  "icon": "🔌",
+
+  "subject": {
+    "id": "embedded",
+    "category": "ee",
+    "language": "c",
+    "editor_mode": "code",
+    "runtime": "transpiled_js"
+  },
+
+  "knowledge_graph": {
+    "file": "knowledge-graph.json",
+    "concepts": [
+      {
+        "id": "gpio_basics",
+        "name": "GPIO基础",
+        "description": "数字输入输出、引脚配置、LED控制",
+        "difficulty": 1,
+        "levels": ["scenario_cloud_fan"],
+        "prerequisites": []
+      },
+      {
+        "id": "pwm_control",
+        "name": "PWM控制",
+        "description": "脉宽调制、占空比、电机调速",
+        "difficulty": 2,
+        "levels": ["scenario_cloud_fan", "scenario_traffic_light"],
+        "prerequisites": ["gpio_basics"]
+      },
+      {
+        "id": "sensor_read",
+        "name": "传感器读取",
+        "description": "模拟/数字传感器、ADC转换、数据采集",
+        "difficulty": 2,
+        "levels": ["scenario_cloud_fan", "scenario_smart_greenhouse"],
+        "prerequisites": ["gpio_basics"]
+      },
+      {
+        "id": "timer_interrupt",
+        "name": "定时器与中断",
+        "description": "定时器配置、中断服务函数、优先级",
+        "difficulty": 3,
+        "levels": ["scenario_traffic_light", "scenario_smart_greenhouse"],
+        "prerequisites": ["gpio_basics", "pwm_control"]
+      },
+      {
+        "id": "uart_comm",
+        "name": "串口通信",
+        "description": "UART协议、数据收发、串口调试",
+        "difficulty": 3,
+        "levels": ["scenario_smart_greenhouse", "scenario_auto_sorting"],
+        "prerequisites": ["sensor_read", "timer_interrupt"]
+      },
+      {
+        "id": "control_algorithm",
+        "name": "控制算法",
+        "description": "PID控制、状态机、反馈调节",
+        "difficulty": 4,
+        "levels": ["scenario_auto_sorting", "scenario_auto_parking"],
+        "prerequisites": ["pwm_control", "sensor_read", "uart_comm"]
+      },
+      {
+        "id": "system_integration",
+        "name": "系统综合集成",
+        "description": "多模块协同、实时调度、系统优化",
+        "difficulty": 5,
+        "levels": ["scenario_auto_parking"],
+        "prerequisites": ["control_algorithm", "timer_interrupt"]
+      }
+    ],
+    "edges": [
+      { "from": "gpio_basics", "to": "pwm_control" },
+      { "from": "gpio_basics", "to": "sensor_read" },
+      { "from": "pwm_control", "to": "timer_interrupt" },
+      { "from": "sensor_read", "to": "timer_interrupt" },
+      { "from": "sensor_read", "to": "uart_comm" },
+      { "from": "timer_interrupt", "to": "uart_comm" },
+      { "from": "pwm_control", "to": "control_algorithm" },
+      { "from": "sensor_read", "to": "control_algorithm" },
+      { "from": "uart_comm", "to": "control_algorithm" },
+      { "from": "control_algorithm", "to": "system_integration" },
+      { "from": "timer_interrupt", "to": "system_integration" }
+    ]
+  },
+
+  "levels": [
+    {
+      "id": "scenario_cloud_fan",
+      "title": "乌云风扇",
+      "description": "通过GPIO和传感器控制风扇，吹散头顶积聚的乌云",
+      "difficulty": 1,
+      "estimated_time": 20,
+      "concepts": ["gpio_basics", "pwm_control", "sensor_read"],
+      "canvas_scene": "cloud-fan",
+      "mcu": "stm32f103",
+      "starter_code": "// 乌云风扇场景\n// 目标：控制风扇转速吹散乌云\n\nvoid setup() {\n    // 初始化风扇引脚\n    pinMode(A0, OUTPUT);\n}\n\nvoid loop() {\n    // 读取风速传感器\n    int windSpeed = analogRead(A1);\n    \n    // 根据风速调节风扇\n    analogWrite(A0, 128);\n    \n    delay(100);\n}\n",
+      "evaluation": {
+        "type": "simulation",
+        "pass_conditions": [
+          "云朵被成功吹散",
+          "风速传感器正确读取"
+        ],
+        "scoring": {
+          "cloud_cleared": 40,
+          "sensor_accuracy": 30,
+          "code_quality": 30
+        }
+      },
+      "hints": [
+        "提示1：先用 analogRead() 读取风速传感器的值",
+        "提示2：用 analogWrite() 控制风扇PWM占空比",
+        "提示3：风速越大需要越高的PWM值才能吹散云朵"
+      ]
+    },
+    {
+      "id": "scenario_traffic_light",
+      "title": "交通灯",
+      "description": "编程控制交通灯系统，管理路口通行",
+      "difficulty": 2,
+      "estimated_time": 25,
+      "concepts": ["pwm_control", "timer_interrupt"],
+      "canvas_scene": "traffic-light",
+      "mcu": "stm32f103",
+      "starter_code": "// 交通灯场景\nvoid setup() {\n    pinMode(D0, OUTPUT); // 红灯\n    pinMode(D1, OUTPUT); // 黄灯\n    pinMode(D2, OUTPUT); // 绿灯\n}\n\nvoid loop() {\n    // 实现红绿灯循环\n}\n",
+      "evaluation": {
+        "type": "simulation",
+        "pass_conditions": ["交通灯正确循环切换"],
+        "scoring": {
+          "timing_accuracy": 40,
+          "sequence_correct": 30,
+          "pedestrian_button": 30
+        }
+      },
+      "hints": [
+        "提示1：红灯→绿灯→黄灯→红灯，注意时间间隔",
+        "提示2：可以用 delay() 或定时器中断",
+        "提示3：考虑行人按钮的特殊处理"
+      ]
+    },
+    {
+      "id": "scenario_smart_greenhouse",
+      "title": "智能温室",
+      "description": "管理智能温室的环境参数",
+      "difficulty": 3,
+      "estimated_time": 35,
+      "concepts": ["sensor_read", "timer_interrupt", "uart_comm"],
+      "canvas_scene": "smart-greenhouse",
+      "mcu": "stm32f103",
+      "starter_code": "// 智能温室场景\nvoid setup() {\n    // 初始化传感器和执行器\n}\n\nvoid loop() {\n    // 读取温度、湿度、光照\n    // 控制通风、灌溉、补光\n}\n",
+      "evaluation": {
+        "type": "simulation",
+        "pass_conditions": ["温湿度维持在合理范围"],
+        "scoring": {
+          "stability": 40,
+          "response_time": 30,
+          "energy_efficiency": 30
+        }
+      },
+      "hints": [
+        "提示1：设定温度和湿度的阈值范围",
+        "提示2：传感器超阈值时启动对应执行器",
+        "提示3：用串口输出环境数据便于调试"
+      ]
+    },
+    {
+      "id": "scenario_auto_sorting",
+      "title": "自动分拣",
+      "description": "编程控制自动分拣系统",
+      "difficulty": 4,
+      "estimated_time": 40,
+      "concepts": ["uart_comm", "control_algorithm"],
+      "canvas_scene": "auto-sorting",
+      "mcu": "stm32f103",
+      "starter_code": "// 自动分拣场景\nvoid setup() {\n    // 初始化传送带和分拣机构\n}\n\nvoid loop() {\n    // 检测物品→分类→分拣\n}\n",
+      "evaluation": {
+        "type": "simulation",
+        "pass_conditions": ["物品正确分拣"],
+        "scoring": {
+          "sort_accuracy": 50,
+          "throughput": 30,
+          "code_quality": 20
+        }
+      },
+      "hints": [
+        "提示1：用传感器检测物品属性（颜色/大小）",
+        "提示2：根据属性控制分拣机构动作",
+        "提示3：注意传送带速度和分拣时序的配合"
+      ]
+    },
+    {
+      "id": "scenario_auto_parking",
+      "title": "自动泊车",
+      "description": "综合运用所有技能实现自动泊车",
+      "difficulty": 5,
+      "estimated_time": 50,
+      "concepts": ["control_algorithm", "system_integration"],
+      "canvas_scene": "auto-parking",
+      "mcu": "stm32f103",
+      "starter_code": "// 自动泊车场景\nvoid setup() {\n    // 初始化超声波传感器和电机\n}\n\nvoid loop() {\n    // 实现自动泊车逻辑\n}\n",
+      "evaluation": {
+        "type": "simulation",
+        "pass_conditions": ["车辆成功泊入车位"],
+        "scoring": {
+          "parking_success": 40,
+          "parking_quality": 30,
+          "time_efficiency": 30
+        }
+      },
+      "hints": [
+        "提示1：用超声波传感器测量距离",
+        "提示2：设计状态机：搜索→对准→倒入→修正",
+        "提示3：用PID控制转向角度实现平滑入库"
+      ]
+    }
+  ],
+
+  "achievements": [
+    {
+      "id": "first_blink",
+      "name": "点灯大师",
+      "description": "第一次成功控制GPIO输出",
+      "icon": "💡",
+      "condition": { "event": "code_run_success", "scenario": "cloud_fan" }
+    },
+    {
+      "id": "wind_master",
+      "name": "驭风者",
+      "description": "成功吹散所有乌云",
+      "icon": "🌬️",
+      "condition": { "event": "scenario_complete", "scenario": "cloud_fan" }
+    },
+    {
+      "id": "traffic_controller",
+      "name": "交通指挥官",
+      "description": "完美控制交通灯循环",
+      "icon": "🚦",
+      "condition": { "event": "scenario_complete", "scenario": "traffic_light" }
+    },
+    {
+      "id": "green_thumb",
+      "name": "绿色守护者",
+      "description": "维持温室环境稳定",
+      "icon": "🌱",
+      "condition": { "event": "scenario_complete", "scenario": "smart_greenhouse" }
+    },
+    {
+      "id": "sort_king",
+      "name": "分拣之王",
+      "description": "零失误完成自动分拣",
+      "icon": "📦",
+      "condition": { "event": "scenario_complete_perfect", "scenario": "auto_sorting" }
+    },
+    {
+      "id": "parking_pro",
+      "name": "泊车高手",
+      "description": "完美完成自动泊车",
+      "icon": "🅿️",
+      "condition": { "event": "scenario_complete", "scenario": "auto_parking" }
+    },
+    {
+      "id": "hardware_wizard",
+      "name": "硬件魔法师",
+      "description": "通过全部5个场景",
+      "icon": "🧙",
+      "condition": { "event": "all_scenarios_complete" }
+    },
+    {
+      "id": "embedded_perfectionist",
+      "name": "精益求精",
+      "description": "任一场景获得满分",
+      "icon": "💯",
+      "condition": { "event": "perfect_score" }
+    },
+    {
+      "id": "no_compile_error",
+      "name": "一次编译",
+      "description": "不修改直接编译通过",
+      "icon": "✨",
+      "condition": { "event": "first_compile_success" }
+    },
+    {
+      "id": "debug_hunter",
+      "name": "Bug猎手",
+      "description": "独立解决5次编译错误",
+      "icon": "🐛",
+      "condition": { "event": "fix_error", "count": 5 }
+    }
+  ],
+
+  "ai": {
+    "system_prompt": "你是嵌入式AI实验台的AI导师，精通STM32开发、C语言和嵌入式系统。你善于用硬件类比解释概念，引导学生从底层理解原理。回复风格：1) 分析学生的代码意图 2) 指出问题所在 3) 给出最小修改建议 4) 解释背后的硬件原理。当前场景：{current_scenario}，MCU型号：STM32F103。",
+    "evaluation_prompt": "评价学生在嵌入式 '{scenario_name}' 场景中的代码表现。从三个维度打分(0-100)：\n1. 功能正确性 - 是否完成任务目标\n2. 代码效率 - 资源使用、时序控制\n3. 嵌入式规范 - 是否符合嵌入式编程最佳实践\n给出总评和硬件层面的改进建议。",
+    "max_hints_per_level": 3
+  },
+
+  "datasets": {
+    "dir": "datasets/",
+    "files": []
+  },
+
+  "ui": {
+    "theme": "industrial",
+    "primary_color": "#f59e0b",
+    "canvas_enabled": true,
+    "canvas_config": {
+      "fps": 60,
+      "physics": true,
+      "width": "60%",
+      "renderer": "canvas2d"
+    },
+    "sidebar_panels": ["code_editor", "ai_chat", "console"],
+    "mcu_simulator": {
+      "model": "stm32f103",
+      "clock_hz": 72000000,
+      "flash_kb": 64,
+      "ram_kb": 20,
+      "gpio_pins": ["A0", "A1", "A2", "A3", "D0", "D1", "D2", "D3"],
+      "adc_channels": 2,
+      "uart_ports": 2,
+      "timers": 3
+    }
+  },
+
+  "bkt_params": {
+    "p_init": 0.2,
+    "p_learn": 0.15,
+    "p_guess": 0.15,
+    "p_slip": 0.1
+  }
+}

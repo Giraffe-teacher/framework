@@ -1,0 +1,218 @@
+{
+  "course": "Python数据处理",
+  "version": "2.0",
+  "knowledge_points": [
+    {
+      "id": "pandas_read_csv",
+      "name": "pandas 数据读取",
+      "category": "数据读取",
+      "difficulty": 1,
+      "prerequisites": [],
+      "chapter": 1,
+      "week": 1,
+      "description": "使用 pd.read_csv() 读取 CSV 格式的传感器数据文件",
+      "bloom_level": "APPLY",
+      "typical_mistakes": [
+        { "pattern": "忘记指定 encoding", "frequency": 0.35 },
+        { "pattern": "路径使用反斜杠", "frequency": 0.28 },
+        { "pattern": "未检查读取结果", "frequency": 0.15 }
+      ],
+      "mastery_threshold": 0.70,
+      "related_concepts": ["文件路径", "DataFrame"],
+      "estimated_learning_time_min": 25,
+      "difficulty_params": {
+        "easy": { "time_limit_sec": 600, "max_hints": 1 },
+        "medium": { "time_limit_sec": 900, "max_hints": 2 },
+        "hard": { "time_limit_sec": 1200, "max_hints": 3 }
+      }
+    },
+    {
+      "id": "data_cleaning",
+      "name": "数据清洗",
+      "category": "数据预处理",
+      "difficulty": 2,
+      "prerequisites": ["pandas_read_csv"],
+      "chapter": 2,
+      "week": 2,
+      "description": "处理缺失值、重复值、异常值，数据类型转换",
+      "bloom_level": "APPLY",
+      "typical_mistakes": [
+        { "pattern": "未检查缺失值数量就直接删除", "frequency": 0.30 },
+        { "pattern": "dropna() 后未 reset_index", "frequency": 0.25 },
+        { "pattern": "将异常值误判为正常值", "frequency": 0.20 }
+      ],
+      "mastery_threshold": 0.70,
+      "related_concepts": ["缺失值", "异常值", "数据质量"],
+      "estimated_learning_time_min": 35,
+      "difficulty_params": {
+        "easy": { "time_limit_sec": 600, "max_hints": 1 },
+        "medium": { "time_limit_sec": 900, "max_hints": 2 },
+        "hard": { "time_limit_sec": 1200, "max_hints": 3 }
+      }
+    },
+    {
+      "id": "pandas_groupby_agg",
+      "name": "数据分组聚合",
+      "category": "数据分析",
+      "difficulty": 3,
+      "prerequisites": ["pandas_read_csv", "data_cleaning"],
+      "chapter": 3,
+      "week": 3,
+      "description": "使用 groupby() 和 agg() 对传感器数据按维度分组统计",
+      "bloom_level": "ANALYZE",
+      "typical_mistakes": [
+        { "pattern": "忘了 reset_index()", "frequency": 0.32 },
+        { "pattern": "agg 参数格式错误", "frequency": 0.22 },
+        { "pattern": "分组键选择不当", "frequency": 0.18 }
+      ],
+      "mastery_threshold": 0.72,
+      "related_concepts": ["分组", "聚合", "统计"],
+      "estimated_learning_time_min": 40,
+      "difficulty_params": {
+        "easy": { "time_limit_sec": 900, "max_hints": 2 },
+        "medium": { "time_limit_sec": 1200, "max_hints": 3 },
+        "hard": { "time_limit_sec": 1500, "max_hints": 4 }
+      }
+    },
+    {
+      "id": "correlation_analysis",
+      "name": "关联分析",
+      "category": "数据分析",
+      "difficulty": 3,
+      "prerequisites": ["pandas_groupby_agg"],
+      "chapter": 4,
+      "week": 4,
+      "description": "使用 corr() 分析多传感器变量间的相关性",
+      "bloom_level": "ANALYZE",
+      "typical_mistakes": [
+        { "pattern": "忘记 numeric_only=True", "frequency": 0.28 },
+        { "pattern": "误解相关系数含义", "frequency": 0.25 },
+        { "pattern": "未处理非数值列", "frequency": 0.15 }
+      ],
+      "mastery_threshold": 0.72,
+      "related_concepts": ["相关性", "皮尔逊系数", "热力图"],
+      "estimated_learning_time_min": 30,
+      "difficulty_params": {
+        "easy": { "time_limit_sec": 900, "max_hints": 2 },
+        "medium": { "time_limit_sec": 1200, "max_hints": 3 },
+        "hard": { "time_limit_sec": 1500, "max_hints": 4 }
+      }
+    },
+    {
+      "id": "data_visualization",
+      "name": "数据可视化",
+      "category": "数据展示",
+      "difficulty": 4,
+      "prerequisites": ["pandas_groupby_agg"],
+      "chapter": 5,
+      "week": 5,
+      "description": "使用 matplotlib 绘制折线图、柱状图、散点图展示数据",
+      "bloom_level": "CREATE",
+      "typical_mistakes": [
+        { "pattern": "中文乱码未设置字体", "frequency": 0.45 },
+        { "pattern": "未调用 plt.show() 或 plt.savefig()", "frequency": 0.20 },
+        { "pattern": "坐标轴标签缺失", "frequency": 0.18 }
+      ],
+      "mastery_threshold": 0.68,
+      "related_concepts": ["matplotlib", "图表", "可视化"],
+      "estimated_learning_time_min": 45,
+      "difficulty_params": {
+        "easy": { "time_limit_sec": 900, "max_hints": 2 },
+        "medium": { "time_limit_sec": 1200, "max_hints": 3 },
+        "hard": { "time_limit_sec": 1800, "max_hints": 4 }
+      }
+    },
+    {
+      "id": "anomaly_detection",
+      "name": "异常检测",
+      "category": "数据分析",
+      "difficulty": 4,
+      "prerequisites": ["data_cleaning", "pandas_groupby_agg"],
+      "chapter": 6,
+      "week": 6,
+      "description": "基于统计方法识别传感器数据中的异常值",
+      "bloom_level": "EVALUATE",
+      "typical_mistakes": [
+        { "pattern": "阈值设置不合理", "frequency": 0.30 },
+        { "pattern": "使用循环而非向量化操作", "frequency": 0.25 },
+        { "pattern": "未区分传感器类型统一处理", "frequency": 0.20 }
+      ],
+      "mastery_threshold": 0.65,
+      "related_concepts": ["标准差", "阈值", "告警分级"],
+      "estimated_learning_time_min": 45,
+      "difficulty_params": {
+        "easy": { "time_limit_sec": 1200, "max_hints": 2 },
+        "medium": { "time_limit_sec": 1500, "max_hints": 3 },
+        "hard": { "time_limit_sec": 1800, "max_hints": 5 }
+      }
+    },
+    {
+      "id": "time_series",
+      "name": "时序数据处理",
+      "category": "数据分析",
+      "difficulty": 4,
+      "prerequisites": ["pandas_read_csv", "data_cleaning"],
+      "chapter": 7,
+      "week": 7,
+      "description": "处理时间序列数据，滑动窗口、重采样、趋势分析",
+      "bloom_level": "ANALYZE",
+      "typical_mistakes": [
+        { "pattern": "时间列未转换为 datetime", "frequency": 0.40 },
+        { "pattern": "rolling() 窗口大小选择不当", "frequency": 0.22 },
+        { "pattern": "resample 规则写错", "frequency": 0.18 }
+      ],
+      "mastery_threshold": 0.65,
+      "related_concepts": ["datetime", "滑动窗口", "重采样"],
+      "estimated_learning_time_min": 45,
+      "difficulty_params": {
+        "easy": { "time_limit_sec": 1200, "max_hints": 2 },
+        "medium": { "time_limit_sec": 1500, "max_hints": 3 },
+        "hard": { "time_limit_sec": 1800, "max_hints": 4 }
+      }
+    },
+    {
+      "id": "data_merge",
+      "name": "数据融合",
+      "category": "数据整合",
+      "difficulty": 5,
+      "prerequisites": ["pandas_groupby_agg", "data_cleaning"],
+      "chapter": 8,
+      "week": 8,
+      "description": "使用 merge、concat、join 融合多点位传感器数据",
+      "bloom_level": "CREATE",
+      "typical_mistakes": [
+        { "pattern": "merge 时未指定 on 或 left_on/right_on", "frequency": 0.35 },
+        { "pattern": "concat 后未重置索引", "frequency": 0.25 },
+        { "pattern": "join 方式选错导致数据丢失", "frequency": 0.20 }
+      ],
+      "mastery_threshold": 0.60,
+      "related_concepts": ["merge", "concat", "join", "数据整合"],
+      "estimated_learning_time_min": 50,
+      "difficulty_params": {
+        "easy": { "time_limit_sec": 1200, "max_hints": 3 },
+        "medium": { "time_limit_sec": 1800, "max_hints": 4 },
+        "hard": { "time_limit_sec": 2400, "max_hints": 5 }
+      }
+    }
+  ],
+  "prerequisite_edges": [
+    { "from": "pandas_read_csv", "to": "data_cleaning", "weight": 1.0 },
+    { "from": "pandas_read_csv", "to": "pandas_groupby_agg", "weight": 1.0 },
+    { "from": "data_cleaning", "to": "pandas_groupby_agg", "weight": 1.0 },
+    { "from": "pandas_groupby_agg", "to": "correlation_analysis", "weight": 0.8 },
+    { "from": "pandas_groupby_agg", "to": "data_visualization", "weight": 0.6 },
+    { "from": "data_cleaning", "to": "anomaly_detection", "weight": 1.0 },
+    { "from": "pandas_groupby_agg", "to": "anomaly_detection", "weight": 0.7 },
+    { "from": "pandas_read_csv", "to": "time_series", "weight": 0.5 },
+    { "from": "data_cleaning", "to": "time_series", "weight": 0.8 },
+    { "from": "pandas_groupby_agg", "to": "data_merge", "weight": 0.9 },
+    { "from": "data_cleaning", "to": "data_merge", "weight": 0.9 }
+  ],
+  "relatedness_edges": [
+    { "from": "correlation_analysis", "to": "data_visualization", "weight": 0.8 },
+    { "from": "anomaly_detection", "to": "data_visualization", "weight": 0.5 },
+    { "from": "time_series", "to": "anomaly_detection", "weight": 0.7 },
+    { "from": "time_series", "to": "data_visualization", "weight": 0.9 },
+    { "from": "data_merge", "to": "correlation_analysis", "weight": 0.5 }
+  ]
+}

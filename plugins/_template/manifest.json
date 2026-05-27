@@ -1,0 +1,132 @@
+{
+  "_comment": "DragonLearn 学科插件模板 - 复制此目录并修改以创建新学科插件",
+  "name": "_template",
+  "display_name": "模板学科",
+  "version": "1.0.0",
+  "description": "DragonLearn 学科插件模板，展示 manifest 所有可选字段",
+  "author": "",
+  "icon": "📚",
+
+  "subject": {
+    "id": "template",
+    "category": "cs",
+    "language": "python",
+    "editor_mode": "code"
+  },
+
+  "knowledge_graph": {
+    "file": "knowledge-graph.json",
+    "concepts": [
+      {
+        "id": "concept_01",
+        "name": "基础概念",
+        "description": "该学科最基础的核心概念",
+        "difficulty": 1,
+        "levels": ["level_01"]
+      },
+      {
+        "id": "concept_02",
+        "name": "进阶概念",
+        "description": "在基础概念之上的进阶内容",
+        "difficulty": 2,
+        "levels": ["level_02"],
+        "prerequisites": ["concept_01"]
+      }
+    ],
+    "edges": [
+      { "from": "concept_01", "to": "concept_02" }
+    ]
+  },
+
+  "levels": [
+    {
+      "id": "level_01",
+      "title": "第一关：入门",
+      "description": "学习最基础的概念",
+      "difficulty": 1,
+      "estimated_time": 30,
+      "concepts": ["concept_01"],
+      "starter_code": "# 在此编写代码\n",
+      "evaluation": {
+        "type": "code_output",
+        "expected_output": "Hello World",
+        "test_cases": []
+      },
+      "hints": [
+        "提示1：阅读题目要求",
+        "提示2：检查语法是否正确",
+        "提示3：参考示例代码"
+      ]
+    }
+  ],
+
+  "achievements": [
+    {
+      "id": "first_code",
+      "name": "初试锋芒",
+      "description": "第一次成功运行代码",
+      "icon": "⚡",
+      "condition": { "event": "code_run", "count": 1 }
+    },
+    {
+      "id": "first_complete",
+      "name": "旗开得胜",
+      "description": "通过第一个关卡",
+      "icon": "🏆",
+      "condition": { "event": "level_complete", "count": 1 }
+    },
+    {
+      "id": "no_hints",
+      "name": "独立思考",
+      "description": "不使用提示通过一个关卡",
+      "icon": "🧠",
+      "condition": { "event": "level_complete_no_hints", "count": 1 }
+    },
+    {
+      "id": "speed_run",
+      "name": "闪电通关",
+      "description": "5分钟内通过一个关卡",
+      "icon": "⏱️",
+      "condition": { "event": "level_complete_fast", "count": 1 }
+    },
+    {
+      "id": "streak_3",
+      "name": "三连胜",
+      "description": "连续通过3个关卡",
+      "icon": "🔥",
+      "condition": { "event": "level_complete_streak", "count": 3 }
+    }
+  ],
+
+  "ai": {
+    "system_prompt": "你是一位{subject}学科的AI导师，擅长游戏化教学。请用简洁、鼓励的语言帮助学生。",
+    "evaluation_prompt": "请评价学生在 '{level_name}' 关卡中的代码表现，从以下三个维度打分（0-100）：\n1. 正确性\n2. 代码质量\n3. 创新性\n请给出改进建议。",
+    "max_hints_per_level": 3
+  },
+
+  "datasets": {
+    "dir": "datasets/",
+    "files": []
+  },
+
+  "ui": {
+    "theme": "default",
+    "primary_color": "#6366f1",
+    "canvas_enabled": false,
+    "sidebar_panels": ["editor", "console", "ai_chat"],
+    "custom_css": ""
+  },
+
+  "bkt_params": {
+    "p_init": 0.3,
+    "p_learn": 0.1,
+    "p_guess": 0.25,
+    "p_slip": 0.1
+  },
+
+  "hooks": {
+    "on_level_start": "",
+    "on_level_complete": "",
+    "on_code_submit": ""
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "name": "龙城智能教学平台",
+  "version": "2.0.0",
+  "description": "统一AI驱动游戏化教学框架",
+  "server": {
+    "url": "http://localhost:8765",
+    "healthEndpoint": "/api/health"
+  },
+  "ai": {
+    "mode": "auto",
+    "deepseekModel": "deepseek-chat",
+    "ollamaModel": "qwen3.5:9b"
+  },
+  "subjects": [
+    {
+      "id": "python-data",
+      "name": "Python数据处理",
+      "description": "工业物联网传感器数据分析，掌握pandas数据处理技能",
+      "icon": " ",
+      "entry": "subjects/python-data/plugin.js"
+    },
+    {
+      "id": "embedded-stm32",
+      "name": "嵌入式仿真",
+      "description": "STM32F103虚拟仿真，通过代码控制硬件动画",
+      "icon": " ️",
+      "entry": "subjects/embedded-stm32/plugin.js"
+    }
+  ],
+  "features": {
+    "analytics": true,
+    "knowledgeGraph": true,
+    "achievements": true,
+    "adaptiveRecommend": true
+  }
+}

@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>龙城智能教学平台</title>
+  <link rel="stylesheet" href="styles/theme.css">
+  <style>
+    .home-container {
+      display: flex; flex-direction: column; height: 100vh;
+    }
+    .home-header {
+      padding: var(--gap-xl) var(--gap-lg);
+      text-align: center;
+      background: linear-gradient(180deg, var(--bg-panel) 0%, var(--bg-deep) 100%);
+      border-bottom: 1px solid var(--border-dim);
+    }
+    .home-header h1 {
+      font-size: 1.8rem;
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .home-header p { color: var(--text-secondary); margin-top: var(--gap-sm); font-size: 0.9rem; }
+    .home-body { flex: 1; display: flex; align-items: center; justify-content: center; padding: var(--gap-xl); }
+    .subject-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--gap-lg); max-width: 800px; width: 100%; }
+    .subject-card .icon { font-size: 3.5rem; margin-bottom: var(--gap-md); transition: transform 0.3s; }
+    .subject-card:hover .icon { transform: scale(1.15); }
+    .subject-card .features { text-align: left; margin-top: var(--gap-md); }
+    .subject-card .features li { font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 4px; list-style: none; padding-left: 16px; position: relative; }
+    .subject-card .features li::before { content: '•'; color: var(--cyan); position: absolute; left: 0; }
+    .home-footer {
+      padding: var(--gap-md) var(--gap-lg);
+      text-align: center;
+      border-top: 1px solid var(--border-dim);
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+
+    /* 登录页 */
+    .login-container {
+      display: flex; flex-direction: column; height: 100vh;
+      align-items: center; justify-content: center;
+    }
+    .login-back { position: absolute; top: 20px; left: 20px; }
+
+    /* 工作区 */
+    .workspace { display: flex; flex-direction: column; height: 100vh; }
+    .workspace-main { flex: 1; display: flex; overflow: hidden; }
+    .workspace-left { width: 300px; overflow-y: auto; padding: var(--gap-md); border-right: 1px solid var(--border-dim); }
+    .workspace-center { flex: 1; display: flex; flex-direction: column; padding: var(--gap-md); overflow: hidden; }
+    .workspace-right { width: 320px; overflow-y: auto; padding: var(--gap-md); border-left: 1px solid var(--border-dim); }
+    .workspace-center .editor-area { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+    .workspace-center .output-area { height: 200px; margin-top: var(--gap-md); }
+    .action-bar { display: flex; gap: var(--gap-sm); margin-top: var(--gap-sm); }
+  </style>
+</head>
+<body>
+  <div id="toastContainer" class="toast-container"></div>
+  <div id="app"></div>
+
+  <!-- 核心模块 -->
+  <script src="core/storage.js"></script>
+  <script src="core/router.js"></script>
+  <script src="core/game-state.js"></script>
+  <script src="core/ai-engine.js"></script>
+  <script src="core/analytics.js"></script>
+  <script src="core/knowledge-graph.js"></script>
+
+  <!-- 组件 -->
+  <script src="components/code-editor.js"></script>
+  <script src="components/output-panel.js"></script>
+  <script src="components/chat-panel.js"></script>
+  <script src="components/score-display.js"></script>
+  <script src="components/lobby.js"></script>
+
+  <script>
+    // ===== 框架主控制器 =====
+    const App = {
+      config: null,
+      currentSubject: null,
+      subjectPlugin: null,
+
+      async init() {
+        // 加载配置
+        try {
+          const res = await fetch('config.json');
+          this.config = await res.json();
+        } catch {
+          this.config = { subjects: [], server: { url: '' } };
+        }
+
+        // 配置存储
+        Storage.configure(this.config.server?.url);
+
+        // 初始化路由
+        Router.init(document.getElementById('app'));
+        Router.register('home', { render: () => this.renderHome(), init: () => {} });
+        Router.register('login', { render: (p) => this.renderLogin(p), init: (p) => this.initLogin(p) });
+        Router.register('workspace', { render: (p) => this.renderWorkspace(p), init: (p) => this.initWorkspace(p), destroy: () => this.destroyWorkspace() });
+        Router.register('lobby', { render: () => this.renderLobby(), init: () => this.initLobby() });
+        Router.start();
+
+        // 默认到首页
+        if (!window.location.hash || window.location.hash === '#/') {
+          Router.navigate('home');
+        }
+      },
+
+      // ===== 首页：科目选择 =====
+      renderHome() {
+        const cards = (this.config.subjects || []).map(s => `
+          <div class="subject-card" onclick="App.selectSubject('${s.id}')">
+            <div class="icon">${s.icon}</div>
+            <div class="name">${s.name}</div>
+            <div class="desc">${s.description}</div>
+          </div>
+        `).join('');
+
+        return `
+          <div class="home-container">
+            <div class="home-header">
+              <h1>  龙城智能教学平台</h1>
+              <p>AI驱动 · 游戏化学习 · 知识图谱自适应</p>
+            </div>
+            <div class="home-body">
+              <div class="subject-grid">${cards}</div>
+            </div>
+            <div class="home-footer">
+              Unified Teaching Framework v2.0 · Powered by DeepSeek AI
+            </div>
+          </div>
+        `;
+      },
+
+      selectSubject(subjectId) {
+        const subject = this.config.subjects.find(s => s.id === subjectId);
+        if (!subject) return;
+        this.currentSubject = subject;
+        Router.navigate('login', { subject: subjectId });
+      },
+
+      // ===== 登录页 =====
+      renderLogin(params) {
+        const subject = this.config.subjects.find(s => s.id === params.subject);
+        const name = subject?.name || '学习平台';
+        const icon = subject?.icon || ' ';
+        return `
+          <div class="login-container">
+            <button class="btn btn-sm login-back" onclick="Router.navigate('home')">← 返回</button>
+            <div class="login-box">
+              <h2>${icon} ${name}</h2>
+              <div class="form-group">
+                <label>学号</label>
+                <input type="text" id="loginStudentId" placeholder="请输入学号" value="">
+              </div>
+              <div class="form-group">
+                <label>姓名</label>
+                <input type="text" id="loginName" placeholder="请输入姓名" value="">
+              </div>
+              <button class="btn btn-primary btn-lg" style="width:100%;margin-top:var(--gap-md)" onclick="App.doLogin('${params.subject}')">
+                进入学习
+              </button>
+              <p class="text-xs text-dim text-center mt-md">
+                也可以直接点击进入（匿名模式）
+              </p>
+            </div>
+          </div>
+        `;
+      },
+
+      initLogin(params) {
+        // 恢复上次登录信息
+        const last = Storage.get('last_login');
+        if (last) {
+          const idEl = document.getElementById('loginStudentId');
+          const nameEl = document.getElementById('loginName');
+          if (idEl) idEl.value = last.studentId || '';
+          if (nameEl) nameEl.value = last.name || '';
+        }
+        // Enter键登录
+        document.addEventListener('keydown', this._loginKeyHandler = (e) => {
+          if (e.key === 'Enter') App.doLogin(params.subject);
+        });
+      },
+
+      async doLogin(subjectId) {
+        const studentId = document.getElementById('loginStudentId')?.value.trim() || 'anonymous_' + Date.now();
+        const name = document.getElementById('loginName')?.value.trim() || '匿名用户';
+
+        // 保存登录信息
+        Storage.set('last_login', { studentId, name });
+
+        // 初始化框架模块
+        GameState.init(studentId, subjectId);
+        GameState.player.name = name;
+
+        // 加载科目插件
+        await this._loadPlugin(subjectId);
+
+        // 初始化分析
+        Analytics.init({
+          serverURL: this.config.server?.url,
+          studentId,
+          sessionId: GameState.session.id,
+          subjectId,
+        });
+        Analytics.track(EventTypes.LOGIN, { studentId, name, subjectId });
+
+        // 通知后端
+        Storage.sync('/api/student/login', { student_id: studentId, name, subject_id: subjectId });
+
+        // 科目插件登录回调
+        if (this.subjectPlugin?.onLogin) {
+          this.subjectPlugin.onLogin(GameState.player);
+        }
+
+        // 清理
+        if (this._loginKeyHandler) {
+          document.removeEventListener('keydown', this._loginKeyHandler);
+        }
+
+        // 跳转到大厅
+        Router.navigate('lobby', { subject: subjectId });
+      },
+
+      // ===== 大厅页 =====
+      renderLobby() {
+        return `
+          <div class="workspace">
+            <div class="top-bar">
+              <div class="logo">
+                <span>${this.currentSubject?.icon || ' '}</span>
+                <span>${this.currentSubject?.name || '学习平台'}</span>
+              </div>
+              <div class="nav-links">
+                <button class="btn btn-sm btn-primary">任务大厅</button>
+                <button class="btn btn-sm" onclick="Router.navigate('home')">切换科目</button>
+              </div>
+              <div class="flex items-center gap-sm">
+                <span class="text-sm text-dim">${GameState.player.name}</span>
+                <span class="badge badge-cyan">${GameState.player.rank} Lv.${GameState.player.level}</span>
+              </div>
+            </div>
+            <div style="flex:1;overflow-y:auto;padding:var(--gap-lg)">
+              ${Lobby.createHTML({ welcomeText: `欢迎回来，${GameState.player.name}` })}
+            </div>
+            <div class="status-bar">
+              <div class="item">EXP: <span class="text-cyan">${GameState.player.exp}</span></div>
+              <div class="item">通关: ${GameState.progress.completedMissions.length}</div>
+              <div class="item">成就: ${GameState.achievements.length}</div>
+            </div>
+          </div>
+        `;
+      },
+
+      initLobby() {
+        const missions = this.subjectPlugin?.missions || [];
+        Lobby.init(missions);
+
+        // 注册科目特定成就
+        if (this.subjectPlugin?.achievements) {
+          GameState.registerAchievements(this.subjectPlugin.achievements);
+        }
+        GameState.registerAchievements(CommonAchievements);
+
+        // 当用户点击关卡时进入工作区
+        window.onMissionStart = (mission) => {
+          Router.navigate('workspace', { mission: mission.id });
+        };
+      },
+
+      // ===== 工作区页 =====
+      renderWorkspace(params) {
+        const mission = this.subjectPlugin?.missions?.find(m => m.id === params.mission);
+        if (!mission) {
+          return `<div class="p-lg text-dim">关卡未找到: ${params.mission}</div>`;
+        }
+        GameState.currentMission = mission;
+
+        // 检查科目是否有自定义渲染器
+        const hasCustomRenderer = this.subjectPlugin?.renderer != null;
+
+        return `
+          <div class="workspace">
+            <div class="top-bar">
+              <div class="flex items-center gap-md">
+                <button class="btn btn-sm" onclick="Router.navigate('lobby')">← 返回大厅</button>
+                <span class="text-sm">${mission.title}</span>
+                <span class="badge badge-purple">${'  '.repeat(mission.difficulty || 1)}</span>
+              </div>
+              <div class="flex items-center gap-sm">
+                <span class="text-xs text-dim" id="mcuState">就绪</span>
+                <span class="status-dot idle" id="mcuDot"></span>
+              </div>
+            </div>
+            <div class="workspace-main">
+              <div class="workspace-left">
+                <div class="card mb-md">
+                  <div class="card-title mb-sm">  任务说明</div>
+                  <div class="text-sm" id="missionDesc">${mission.description || ''}</div>
+                </div>
+                <div class="card mb-md" id="missionCriteria" style="display:${mission.acceptance_criteria ? 'block' : 'none'}">
+                  <div class="card-title mb-sm">✅ 验收标准</div>
+                  <ul class="text-sm" style="padding-left:20px">
+                    ${(mission.acceptance_criteria || []).map(c => `<li>${c}</li>`).join('')}
+                  </ul>
+                </div>
+                <div id="hintSection" class="card mb-md">
+                  <div class="card-title mb-sm">  提示</div>
+                  <button class="btn btn-sm" onclick="App.showHint(1)">查看提示 Lv.1</button>
+                  <div id="hintContent" class="text-sm text-dim mt-sm"></div>
+                </div>
+                ${ChatPanel.createHTML({ mentorName: 'AI导师' })}
+              </div>
+              <div class="workspace-center">
+                <div class="editor-area">
+                  ${CodeEditor.createHTML({ id: 'codeEditor', language: this.subjectPlugin?.executor?.language || 'python' })}
+                  <div class="action-bar">
+                    <button class="btn btn-primary" id="btnRun" onclick="App.runCode()">▶ 运行</button>
+                    <button class="btn btn-success" id="btnSubmit" onclick="App.submitCode()">  提交评分</button>
+                    <button class="btn" onclick="App.analyzeCode()">  AI分析</button>
+                    <button class="btn btn-danger" onclick="App.resetCode()">  重置</button>
+                  </div>
+                </div>
+                <div class="output-area">
+                  ${OutputPanel.createHTML()}
+                </div>
+              </div>
+              <div class="workspace-right">
+                ${ScoreDisplay.createHTML()}
+                <div id="canvasContainer" style="display:${hasCustomRenderer ? 'block' : 'none'}">
+                  <canvas id="sceneCanvas" width="600" height="400" style="width:100%;border:1px solid var(--border-dim);border-radius:var(--radius-md)"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      async initWorkspace(params) {
+        const mission = GameState.currentMission;
+        if (!mission) return;
+
+        // 初始化代码编辑器
+        CodeEditor.init('codeEditor');
+
+        // 设置默认代码
+        const defaultCode = mission.starter_code || mission.missionPrompt || this._getDefaultCode();
+        CodeEditor.setValue('codeEditor', defaultCode);
+
+        // 初始化科目执行器和渲染器
+        if (this.subjectPlugin) {
+          if (this.subjectPlugin.executor) {
+            // 执行器会在run时使用
+          }
+          if (this.subjectPlugin.renderer) {
+            const container = document.getElementById('canvasContainer');
+            if (container) {
+              container.style.display = 'block';
+              await this.subjectPlugin.renderer.renderWorkspace(container, mission);
+            }
+          }
+          // 科目特定的初始化
+          if (this.subjectPlugin.init) {
+            await this.subjectPlugin.init(document.querySelector('.workspace-center'));
+          }
+        }
+
+        // 初始化知识图谱
+        if (this.subjectPlugin?.knowledgeGraph) {
+          await KnowledgeEngine.init(this.subjectPlugin.knowledgeGraph, this.config.server?.url);
+        }
+      },
+
+      destroyWorkspace() {
+        if (this.subjectPlugin?.renderer) {
+          this.subjectPlugin.renderer.destroy();
+        }
+        if (this.subjectPlugin?.executor) {
+          this.subjectPlugin.executor.abort();
+        }
+      },
+
+      // ===== 代码操作 =====
+
+      async runCode() {
+        const code = CodeEditor.getValue('codeEditor');
+        if (!code.trim()) { GameState.notify('请先编写代码', 'info'); return; }
+
+        const btn = document.getElementById('btnRun');
+        if (btn) { btn.disabled = true; btn.textContent = '⏳ 运行中...'; }
+
+        Analytics.track(EventTypes.CODE_RUN, {
+          mission_id: GameState.currentMission?.id,
+          code_length: code.length,
+        });
+
+        try {
+          const executor = this.subjectPlugin?.executor;
+          if (!executor) throw new Error('未找到代码执行器');
+
+          const startTime = Date.now();
+          const result = await executor.run(code, {
+            mission: GameState.currentMission,
+            csvData: GameState.currentMission?.csvData,
+          });
+          const duration = Date.now() - startTime;
+
+          OutputPanel.setOutput(result.output || '(无输出)', !!result.error);
+
+          if (result.error) {
+            GameState.failAttempt(GameState.currentMission?.id, [result.error]);
+          }
+        } catch (e) {
+          OutputPanel.setOutput('执行错误: ' + e.message, true);
+        }
+
+        if (btn) { btn.disabled = false; btn.textContent = '▶ 运行'; }
+      },
+
+      async submitCode() {
+        const code = CodeEditor.getValue('codeEditor');
+        if (!code.trim()) { GameState.notify('请先编写代码', 'info'); return; }
+
+        const btn = document.getElementById('btnSubmit');
+        if (btn) { btn.disabled = true; btn.textContent = '⏳ 评分中...'; }
+
+        try {
+          // 先运行获取结果
+          let execResult = {};
+          try {
+            const executor = this.subjectPlugin?.executor;
+            if (executor) {
+              execResult = await executor.run(code, { mission: GameState.currentMission });
+            }
+          } catch {}
+
+          // AI评分
+          const evalResult = await AIEngine.evaluate(code, GameState.currentMission, execResult);
+
+          // 显示评分
+          ScoreDisplay.show(evalResult, this.subjectPlugin?.scoringDimensions);
+
+          // 记录进度
+          if (evalResult.total_score >= 60) {
+            GameState.completeMission(GameState.currentMission?.id, evalResult.total_score, code, evalResult.feedback);
+            GameState.notify(`  通关！得分: ${evalResult.total_score}`, 'success');
+          } else {
+            GameState.failAttempt(GameState.currentMission?.id, evalResult.weak_points);
+            GameState.notify(`得分 ${evalResult.total_score}，继续加油！`, 'info');
+          }
+
+          // 更新知识图谱
+          if (GameState.currentMission?.knowledge_point) {
+            KnowledgeEngine.updateMastery(
+              GameState.currentMission.knowledge_point,
+              evalResult.total_score >= 70
+            );
+          }
+
+          // 分析追踪
+          Analytics.track(EventTypes.CODE_SUBMIT, {
+            mission_id: GameState.currentMission?.id,
+            score: evalResult.total_score,
+          });
+          Analytics.recordAttempt({
+            student_id: GameState.player.studentId,
+            mission_id: GameState.currentMission?.id,
+            code_length: code.length,
+            score: evalResult.total_score,
+            passed: evalResult.total_score >= 60,
+          });
+
+          // 科目特定回调
+          if (this.subjectPlugin?.onMissionComplete && evalResult.total_score >= 60) {
+            this.subjectPlugin.onMissionComplete(GameState.currentMission?.id, evalResult);
+          }
+        } catch (e) {
+          GameState.notify('评分失败: ' + e.message, 'error');
+        }
+
+        if (btn) { btn.disabled = false; btn.textContent = '  提交评分'; }
+      },
+
+      async analyzeCode() {
+        const code = CodeEditor.getValue('codeEditor');
+        if (!code.trim()) { GameState.notify('请先编写代码', 'info'); return; }
+        try {
+          const result = await AIEngine.analyze(code, GameState.currentMission);
+          OutputPanel.setAnalysis(result);
+        } catch (e) {
+          GameState.notify('分析失败: ' + e.message, 'error');
+        }
+      },
+
+      resetCode() {
+        const defaultCode = GameState.currentMission?.starter_code ||
+          GameState.currentMission?.missionPrompt ||
+          this._getDefaultCode();
+        CodeEditor.setValue('codeEditor', defaultCode);
+        OutputPanel.clear();
+        ScoreDisplay.hide();
+      },
+
+      showHint(level) {
+        const mission = GameState.currentMission;
+        if (!mission) return;
+        const hints = mission.hints || {};
+        const hint = hints[`level_${level}`] || hints.level_1 || '暂无提示';
+        const el = document.getElementById('hintContent');
+        if (el) el.innerHTML = `<div class="p-sm" style="background:var(--bg-panel);border-radius:var(--radius-sm)">${hint}</div>`;
+        Analytics.track(EventTypes.HINT_REQUEST, { mission_id: mission.id, level });
+        GameState.progress.aiHelpCount++;
+      },
+
+      _getDefaultCode() {
+        const lang = this.subjectPlugin?.executor?.language || 'python';
+        if (lang === 'python') {
+          return 'import pandas as pd\nimport numpy as np\n\n# 在此编写你的代码\n';
+        }
+        return '// 在此编写你的代码\nvoid setup() {\n  // 初始化\n}\n\nvoid loop() {\n  // 主循环\n}\n';
+      },
+
+      // ===== 插件加载 =====
+
+      async _loadPlugin(subjectId) {
+        const subject = this.config.subjects.find(s => s.id === subjectId);
+        if (!subject?.entry) return;
+
+        try {
+          const module = await import('./' + subject.entry);
+          const PluginClass = module.default || module[Object.keys(module).find(k => k.includes('Plugin'))];
+          if (PluginClass) {
+            this.subjectPlugin = new PluginClass();
+          }
+        } catch (e) {
+          console.warn(`Failed to load plugin ${subjectId}:`, e);
+          // 回退：尝试通过script标签加载
+          await this._loadPluginScript(subject.entry);
+        }
+      },
+
+      _loadPluginScript(src) {
+        return new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = src;
+          script.onload = resolve;
+          script.onerror = reject;
+          document.head.appendChild(script);
+        }).then(() => {
+          // 尝试从全局获取插件
+          const pluginId = src.split('/').pop().replace('.js', '').replace(/-/g, '_');
+          const PluginClass = window[`SubjectPlugin_${pluginId}`] || window.SubjectPlugin;
+          if (PluginClass && typeof PluginClass === 'function') {
+            this.subjectPlugin = new PluginClass();
+          }
+        }).catch(e => {
+          console.warn('Plugin script load failed:', e);
+        });
+      },
+    };
+
+    // 启动
+    document.addEventListener('DOMContentLoaded', () => App.init());
+    window.App = App;
+  </script>
+</body>
+</html>
