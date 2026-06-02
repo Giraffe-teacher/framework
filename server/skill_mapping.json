@@ -1,0 +1,247 @@
+{
+  "version": "1.0.0",
+  "description": "跨学科技能迁移映射表 — 定义不同学科概念之间的关联关系与迁移系数",
+
+  "subjects": ["python-data", "embedded-stm32"],
+
+  "transfer_rules": {
+    "description": "迁移规则：当学生在 source_subject 的 source_concept 掌握度超过 threshold 时，在 target_subject 的 target_concept 上获得 bonus 加成",
+    "rules": [
+      {
+        "id": "tr_variables",
+        "source_subject": "python-data",
+        "source_concept": "py_basics",
+        "target_subject": "embedded-stm32",
+        "target_concept": "gpio_basics",
+        "similarity": 0.65,
+        "threshold": 0.6,
+        "transfer_coefficient": 0.35,
+        "description": "Python变量↔C变量声明：基础语法概念有共通性，但嵌入式多了硬件寄存器概念"
+      },
+      {
+        "id": "tr_control",
+        "source_subject": "python-data",
+        "source_concept": "control_flow",
+        "target_subject": "embedded-stm32",
+        "target_concept": "gpio_basics",
+        "similarity": 0.55,
+        "threshold": 0.6,
+        "transfer_coefficient": 0.30,
+        "description": "Python控制流↔嵌入式条件逻辑：if/else逻辑通用，但嵌入式有时序约束"
+      },
+      {
+        "id": "tr_functions",
+        "source_subject": "python-data",
+        "source_concept": "functions",
+        "target_subject": "embedded-stm32",
+        "target_concept": "gpio_basics",
+        "similarity": 0.70,
+        "threshold": 0.6,
+        "transfer_coefficient": 0.40,
+        "description": "Python函数↔C函数：函数抽象概念高度通用"
+      },
+      {
+        "id": "tr_data_struct_to_sensor",
+        "source_subject": "python-data",
+        "source_concept": "data_structures",
+        "target_subject": "embedded-stm32",
+        "target_concept": "sensor_read",
+        "similarity": 0.45,
+        "threshold": 0.5,
+        "transfer_coefficient": 0.25,
+        "description": "Python数据结构↔传感器数据采集：数据组织能力可迁移"
+      },
+      {
+        "id": "tr_control_to_pwm",
+        "source_subject": "python-data",
+        "source_concept": "control_flow",
+        "target_subject": "embedded-stm32",
+        "target_concept": "pwm_control",
+        "similarity": 0.50,
+        "threshold": 0.6,
+        "transfer_coefficient": 0.25,
+        "description": "Python循环控制↔PWM周期控制：循环逻辑可类比PWM的占空比调节"
+      },
+      {
+        "id": "tr_file_to_uart",
+        "source_subject": "python-data",
+        "source_concept": "file_io",
+        "target_subject": "embedded-stm32",
+        "target_concept": "uart_comm",
+        "similarity": 0.55,
+        "threshold": 0.6,
+        "transfer_coefficient": 0.30,
+        "description": "Python文件IO↔嵌入式UART通信：数据读写抽象概念相通"
+      },
+      {
+        "id": "tr_api_to_uart",
+        "source_subject": "python-data",
+        "source_concept": "api_network",
+        "target_subject": "embedded-stm32",
+        "target_concept": "uart_comm",
+        "similarity": 0.60,
+        "threshold": 0.6,
+        "transfer_coefficient": 0.30,
+        "description": "Python API调用↔串口通信协议：通信协议概念可迁移"
+      },
+      {
+        "id": "tr_data_proc_to_timer",
+        "source_subject": "python-data",
+        "source_concept": "data_processing",
+        "target_subject": "embedded-stm32",
+        "target_concept": "timer_interrupt",
+        "similarity": 0.30,
+        "threshold": 0.5,
+        "transfer_coefficient": 0.15,
+        "description": "Python数据处理↔定时器中断：时间序列分析思维可辅助理解定时概念"
+      },
+      {
+        "id": "tr_func_to_control_algo",
+        "source_subject": "python-data",
+        "source_concept": "functions",
+        "target_subject": "embedded-stm32",
+        "target_concept": "control_algorithm",
+        "similarity": 0.65,
+        "threshold": 0.6,
+        "transfer_coefficient": 0.35,
+        "description": "Python函数模块化↔控制算法状态机：模块化设计思维通用"
+      },
+      {
+        "id": "tr_iot_to_sys_integration",
+        "source_subject": "python-data",
+        "source_concept": "iot_integration",
+        "target_subject": "embedded-stm32",
+        "target_concept": "system_integration",
+        "similarity": 0.75,
+        "threshold": 0.5,
+        "transfer_coefficient": 0.40,
+        "description": "Python IoT综合↔嵌入式系统集成：系统整合思维高度相通"
+      },
+
+      {
+        "id": "tr_gpio_to_py_basics",
+        "source_subject": "embedded-stm32",
+        "source_concept": "gpio_basics",
+        "target_subject": "python-data",
+        "target_concept": "py_basics",
+        "similarity": 0.50,
+        "threshold": 0.6,
+        "transfer_coefficient": 0.30,
+        "description": "嵌入式GPIO↔Python基础：硬件思维有助于理解Python的底层执行模型"
+      },
+      {
+        "id": "tr_timer_to_control_flow",
+        "source_subject": "embedded-stm32",
+        "source_concept": "timer_interrupt",
+        "target_subject": "python-data",
+        "target_concept": "control_flow",
+        "similarity": 0.45,
+        "threshold": 0.6,
+        "transfer_coefficient": 0.25,
+        "description": "嵌入式定时器中断↔Python控制流：事件驱动编程思想可迁移"
+      },
+      {
+        "id": "tr_uart_to_api",
+        "source_subject": "embedded-stm32",
+        "source_concept": "uart_comm",
+        "target_subject": "python-data",
+        "target_concept": "api_network",
+        "similarity": 0.55,
+        "threshold": 0.6,
+        "transfer_coefficient": 0.30,
+        "description": "嵌入式UART↔Python API：通信协议概念可迁移"
+      },
+      {
+        "id": "tr_control_algo_to_data_proc",
+        "source_subject": "embedded-stm32",
+        "source_concept": "control_algorithm",
+        "target_subject": "python-data",
+        "target_concept": "data_processing",
+        "similarity": 0.50,
+        "threshold": 0.5,
+        "transfer_coefficient": 0.25,
+        "description": "嵌入式控制算法↔Python数据处理：算法思维与数据处理流程相通"
+      },
+      {
+        "id": "tr_sys_integration_to_iot",
+        "source_subject": "embedded-stm32",
+        "source_concept": "system_integration",
+        "target_subject": "python-data",
+        "target_concept": "iot_integration",
+        "similarity": 0.70,
+        "threshold": 0.5,
+        "transfer_coefficient": 0.35,
+        "description": "嵌入式系统集成↔Python IoT综合：系统集成思维互通"
+      }
+    ]
+  },
+
+  "teaching_strategies": {
+    "description": "根据跨学科画像匹配的教学策略调整",
+    "profiles": [
+      {
+        "id": "dual_master",
+        "condition": "两个学科掌握度均 > 0.8",
+        "strategy": "challenge_mode",
+        "description": "学生两科都强 → 增加挑战性、给出开放性题目、鼓励创新解法",
+        "adjustments": {
+          "difficulty_modifier": 1.3,
+          "hint_delay": "增加提示冷却时间 2x",
+          "question_style": "开放式工程问题",
+          "evaluation_criteria": "增加创新性维度(10%)"
+        }
+      },
+      {
+        "id": "python_strong",
+        "condition": "Python 掌握度 > 0.7, 嵌入式 < 0.4",
+        "strategy": "analogy_bridge",
+        "description": "Python强嵌入式弱 → 多用Python类比解释嵌入式概念，从熟悉领域引导",
+        "adjustments": {
+          "difficulty_modifier": 0.8,
+          "hint_delay": "缩短提示冷却时间 0.5x",
+          "question_style": "类比引导式，从Python概念过渡",
+          "teaching_style": "先展示Python等价代码，再转换为C代码",
+          "example_preference": "每个新概念先用Python演示再翻译成嵌入式C"
+        }
+      },
+      {
+        "id": "embedded_strong",
+        "condition": "嵌入式掌握度 > 0.7, Python < 0.4",
+        "strategy": "hardware_metaphor",
+        "description": "嵌入式强Python弱 → 用硬件比喻解释Python抽象概念",
+        "adjustments": {
+          "difficulty_modifier": 0.8,
+          "hint_delay": "缩短提示冷却时间 0.5x",
+          "question_style": "硬件类比式，从底层原理过渡到高层抽象",
+          "teaching_style": "用寄存器/内存模型解释Python变量和数据结构",
+          "example_preference": "每个Python概念用硬件/嵌入式场景做类比"
+        }
+      },
+      {
+        "id": "dual_beginner",
+        "condition": "两个学科掌握度均 < 0.4",
+        "strategy": "scaffold_mode",
+        "description": "两科都弱 → 加强基础，降低难度，更多提示和鼓励",
+        "adjustments": {
+          "difficulty_modifier": 0.6,
+          "hint_delay": "无冷却，提示随时可用",
+          "question_style": "填空式引导，逐步增加难度",
+          "teaching_style": "手把手引导，先示范再让学生模仿",
+          "encouragement_frequency": "频繁正面反馈"
+        }
+      }
+    ]
+  },
+
+  "adaptive_difficulty": {
+    "description": "根据跨学科综合能力自动调整关卡难度",
+    "factors": {
+      "cross_subject_mastery_avg": { "weight": 0.3, "description": "跨学科平均掌握度" },
+      "target_subject_mastery": { "weight": 0.4, "description": "当前学科掌握度" },
+      "learning_speed": { "weight": 0.2, "description": "历史学习速率(通关速度趋势)" },
+      "error_resilience": { "weight": 0.1, "description": "错误恢复能力(修正率)" }
+    },
+    "modifier_range": [0.5, 1.5],
+    "description_note": "modifier < 1.0 降低难度(更多提示/更简单题目)，modifier > 1.0 增加难度"
+  }
+}

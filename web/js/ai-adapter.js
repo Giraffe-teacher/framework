@@ -69,18 +69,19 @@ DragonLearn.AI = (function() {
   /**
    * 代码评价
    * @param {string} code - 学生代码
-   * @param {Object} opts - { scenario, mission, criteria, executionResult, playerLevel }
+   * @param {Object} opts - { scenario, mission, criteria, executionResult, playerLevel, crossContext }
    * @returns {Promise<{total_score, dimensions, feedback, model}>}
    */
   async function evaluate(code, opts = {}) {
     _updateServerUrl();
-    
+
     const body = { code };
     if (opts.scenario) body.scenario_id = opts.scenario;
     if (opts.mission) body.mission = opts.mission;
     if (opts.criteria) body.criteria = opts.criteria;
     if (opts.executionResult) body.execution_result = opts.executionResult;
     if (opts.playerLevel) body.player_level = opts.playerLevel;
+    if (opts.crossContext) body.cross_context = opts.crossContext;
 
     try {
       const res = await fetch(_serverUrl + '/api/evaluate', {
@@ -157,6 +158,35 @@ DragonLearn.AI = (function() {
   }
 
   /**
+   * 自适应 AI 对话（使用跨学科上下文）
+   * @param {string} message - 学生消息
+   * @param {Object} opts - 同 chat() + crossProfile
+   */
+  async function chatAdaptive(message, opts = {}) {
+    _updateServerUrl();
+
+    // 如果有跨学科引擎，构建增强 prompt
+    let enhancedPrompt = '';
+    if (opts.crossProfile && typeof DragonLearn !== 'undefined' && DragonLearn.CrossSubject) {
+      try {
+        enhancedPrompt = await DragonLearn.CrossSubject.buildAdaptivePrompt(
+          opts.studentId || DragonLearn.GameState?.getState()?.studentId,
+          opts.subjectId || '',
+          ''
+        );
+      } catch {}
+    }
+
+    // 将增强上下文注入到消息中
+    if (enhancedPrompt) {
+      const contextMsg = `[教学策略: ${opts.crossProfile?.recommended_strategy?.strategy_name || '标准'}]\n${message}`;
+      return await chat(contextMsg, opts);
+    }
+
+    return await chat(message, opts);
+  }
+
+  /**
    * 检查 AI 后端是否在线
    */
   async function healthCheck() {
@@ -173,6 +203,7 @@ DragonLearn.AI = (function() {
 
   return {
     chat,
+    chatAdaptive,
     evaluate,
     analyzeCode,
     generate,

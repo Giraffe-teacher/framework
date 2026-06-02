@@ -1,0 +1,136 @@
+{
+  "course": "STM32F103C8T6嵌入式编程",
+  "version": "1.0",
+  "knowledge_points": [
+    {
+      "id": "gpio_output",
+      "name": "GPIO 输出控制",
+      "category": "基础外设",
+      "difficulty": 1,
+      "prerequisites": [],
+      "bloom_level": "APPLY",
+      "description": "使用 pinMode 和 digitalWrite 控制 LED、继电器等数字输出",
+      "typical_mistakes": [
+        { "pattern": "忘记初始化引脚模式", "frequency": 0.40 },
+        { "pattern": "GPIO 引脚编号错误", "frequency": 0.25 },
+        { "pattern": "未配置时钟", "frequency": 0.15 }
+      ],
+      "mastery_threshold": 0.75,
+      "scenarios": ["cloud_fan"],
+      "learning_time_min": 25
+    },
+    {
+      "id": "gpio_pwm",
+      "name": "PWM 调速",
+      "category": "基础外设",
+      "difficulty": 1,
+      "prerequisites": ["gpio_output"],
+      "bloom_level": "APPLY",
+      "description": "使用 TIM 定时器输出 PWM 控制电机转速、LED 亮度",
+      "typical_mistakes": [
+        { "pattern": "PWM 引脚映射错误", "frequency": 0.35 },
+        { "pattern": "占空比值超出范围", "frequency": 0.20 },
+        { "pattern": "忘记设置 PWM 频率", "frequency": 0.18 }
+      ],
+      "mastery_threshold": 0.70,
+      "scenarios": ["cloud_fan", "pid_heater"],
+      "learning_time_min": 30
+    },
+    {
+      "id": "adc_sampling",
+      "name": "ADC 模数转换",
+      "category": "传感器",
+      "difficulty": 2,
+      "prerequisites": ["gpio_output"],
+      "bloom_level": "APPLY",
+      "description": "使用 analogRead 读取模拟传感器数值",
+      "typical_mistakes": [
+        { "pattern": "未设置参考电压", "frequency": 0.30 },
+        { "pattern": "ADC 通道混淆", "frequency": 0.25 },
+        { "pattern": "采样频率不合理", "frequency": 0.20 }
+      ],
+      "mastery_threshold": 0.68,
+      "scenarios": ["water_pump", "smart_light"],
+      "learning_time_min": 30
+    },
+    {
+      "id": "sensor_condition",
+      "name": "传感器条件判断",
+      "category": "控制逻辑",
+      "difficulty": 2,
+      "prerequisites": ["adc_sampling"],
+      "bloom_level": "ANALYZE",
+      "description": "根据传感器读数进行条件判断和阈值控制",
+      "typical_mistakes": [
+        { "pattern": "阈值设置不合理", "frequency": 0.32 },
+        { "pattern": "缺少迟滞处理", "frequency": 0.28 },
+        { "pattern": "条件分支不完整", "frequency": 0.15 }
+      ],
+      "mastery_threshold": 0.68,
+      "scenarios": ["water_pump", "smart_light"],
+      "learning_time_min": 25
+    },
+    {
+      "id": "multi_sensor",
+      "name": "多传感器协调控制",
+      "category": "系统集成",
+      "difficulty": 3,
+      "prerequisites": ["sensor_condition", "gpio_pwm"],
+      "bloom_level": "EVALUATE",
+      "description": "同时读取多个传感器，协调多路输出",
+      "typical_mistakes": [
+        { "pattern": "传感器读取顺序混乱", "frequency": 0.25 },
+        { "pattern": "多路输出冲突", "frequency": 0.22 },
+        { "pattern": "未处理传感器故障", "frequency": 0.18 }
+      ],
+      "mastery_threshold": 0.65,
+      "scenarios": ["line_car"],
+      "learning_time_min": 35
+    },
+    {
+      "id": "pid_control",
+      "name": "PID 闭环控制",
+      "category": "高级控制",
+      "difficulty": 4,
+      "prerequisites": ["gpio_pwm", "adc_sampling"],
+      "bloom_level": "CREATE",
+      "description": "实现 PID 控制算法，精确调节温度/转速等物理量",
+      "typical_mistakes": [
+        { "pattern": "P/I/D 参数未整定", "frequency": 0.40 },
+        { "pattern": "积分饱和", "frequency": 0.25 },
+        { "pattern": "采样周期与 PWM 周期不匹配", "frequency": 0.20 }
+      ],
+      "mastery_threshold": 0.60,
+      "scenarios": ["pid_heater"],
+      "learning_time_min": 50
+    },
+    {
+      "id": "uart_comm",
+      "name": "UART 串口通信",
+      "category": "通信",
+      "difficulty": 3,
+      "prerequisites": ["gpio_output"],
+      "bloom_level": "APPLY",
+      "description": "通过 UART 发送传感器数据到上位机，接收控制指令",
+      "typical_mistakes": [
+        { "pattern": "波特率不匹配", "frequency": 0.35 },
+        { "pattern": "忘记配置 USART 时钟", "frequency": 0.22 },
+        { "pattern": "发送缓冲区溢出", "frequency": 0.15 }
+      ],
+      "mastery_threshold": 0.65,
+      "scenarios": ["line_car"],
+      "learning_time_min": 35
+    }
+  ],
+  "prerequisite_edges": [
+    { "from": "gpio_output", "to": "gpio_pwm", "weight": 1.0 },
+    { "from": "gpio_output", "to": "adc_sampling", "weight": 1.0 },
+    { "from": "adc_sampling", "to": "sensor_condition", "weight": 1.0 },
+    { "from": "sensor_condition", "to": "multi_sensor", "weight": 0.8 },
+    { "from": "gpio_pwm", "to": "multi_sensor", "weight": 0.7 },
+    { "from": "gpio_pwm", "to": "pid_control", "weight": 1.0 },
+    { "from": "adc_sampling", "to": "pid_control", "weight": 1.0 },
+    { "from": "gpio_output", "to": "uart_comm", "weight": 0.8 },
+    { "from": "multi_sensor", "to": "uart_comm", "weight": 0.6 }
+  ]
+}

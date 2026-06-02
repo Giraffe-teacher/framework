@@ -68,6 +68,17 @@
   <script src="core/analytics.js"></script>
   <script src="core/knowledge-graph.js"></script>
 
+  <!-- 前端 JS 模块 -->
+  <script src="web/js/core.js"></script>
+  <script src="web/js/auth.js"></script>
+  <script src="web/js/game-state.js"></script>
+  <script src="web/js/tracker.js"></script>
+  <script src="web/js/ai-adapter.js"></script>
+  <script src="web/js/knowledge-engine.js"></script>
+  <script src="web/js/cross-subject-engine.js"></script>
+  <script src="web/js/ui.js"></script>
+  <script src="web/js/chat.js"></script>
+
   <!-- 组件 -->
   <script src="components/code-editor.js"></script>
   <script src="components/output-panel.js"></script>
@@ -211,6 +222,17 @@
         // 通知后端
         Storage.sync('/api/student/login', { student_id: studentId, name, subject_id: subjectId });
 
+        // 加载跨学科画像
+        this._crossProfile = null;
+        if (typeof DragonLearn !== 'undefined' && DragonLearn.CrossSubject) {
+          try {
+            this._crossProfile = await DragonLearn.CrossSubject.loadProfile(studentId);
+            console.log('[CrossSubject] 画像已加载:', this._crossProfile?.recommended_strategy?.strategy_name);
+          } catch (e) {
+            console.warn('[CrossSubject] 画像加载失败:', e);
+          }
+        }
+
         // 科目插件登录回调
         if (this.subjectPlugin?.onLogin) {
           this.subjectPlugin.onLogin(GameState.player);
@@ -227,6 +249,11 @@
 
       // ===== 大厅页 =====
       renderLobby() {
+        const strategyLabel = this._crossProfile
+          ? (DragonLearn.CrossSubject?.getStrategyLabel(this._crossProfile.recommended_strategy?.profile_id) || '')
+          : '';
+        const strategyDesc = this._crossProfile?.recommended_strategy?.description || '';
+
         return `
           <div class="workspace">
             <div class="top-bar">
@@ -239,11 +266,16 @@
                 <button class="btn btn-sm" onclick="Router.navigate('home')">切换科目</button>
               </div>
               <div class="flex items-center gap-sm">
+                ${strategyLabel ? `<span class="badge badge-purple text-xs">${strategyLabel}</span>` : ''}
                 <span class="text-sm text-dim">${GameState.player.name}</span>
                 <span class="badge badge-cyan">${GameState.player.rank} Lv.${GameState.player.level}</span>
               </div>
             </div>
             <div style="flex:1;overflow-y:auto;padding:var(--gap-lg)">
+              ${strategyDesc ? `<div class="card mb-md" style="background:var(--bg-panel);border-left:3px solid var(--purple)">
+                <div class="text-sm text-dim">  自适应教学策略</div>
+                <div class="text-sm">${strategyDesc}</div>
+              </div>` : ''}
               ${Lobby.createHTML({ welcomeText: `欢迎回来，${GameState.player.name}` })}
             </div>
             <div class="status-bar">
@@ -437,8 +469,24 @@
             }
           } catch {}
 
-          // AI评分
-          const evalResult = await AIEngine.evaluate(code, GameState.currentMission, execResult);
+          // 获取跨学科上下文增强评分
+          let evalContext = {};
+          if (DragonLearn.CrossSubject && this._crossProfile) {
+            try {
+              const conceptId = GameState.currentMission?.concepts?.[0] || GameState.currentMission?.knowledge_point;
+              if (conceptId) {
+                const ctx = await DragonLearn.CrossSubject.getQuestionContext(
+                  GameState.player.studentId,
+                  this.currentSubject?.id,
+                  conceptId
+                );
+                if (ctx) evalContext = ctx;
+              }
+            } catch {}
+          }
+
+          // AI评分（注入跨学科上下文）
+          const evalResult = await AIEngine.evaluate(code, GameState.currentMission, execResult, evalContext);
 
           // 显示评分
           ScoreDisplay.show(evalResult, this.subjectPlugin?.scoringDimensions);
@@ -458,6 +506,20 @@
               GameState.currentMission.knowledge_point,
               evalResult.total_score >= 70
             );
+          }
+
+          // 上报跨学科交互结果
+          if (DragonLearn.CrossSubject) {
+            const conceptId = GameState.currentMission?.concepts?.[0] || GameState.currentMission?.knowledge_point;
+            if (conceptId) {
+              DragonLearn.CrossSubject.reportInteraction(
+                GameState.player.studentId,
+                this.currentSubject?.id,
+                conceptId,
+                'evaluation',
+                evalResult.total_score >= 60
+              ).catch(() => {});
+            }
           }
 
           // 分析追踪

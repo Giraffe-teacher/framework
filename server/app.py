@@ -95,12 +95,20 @@ def create_app(
     from framework.server.knowledge_service import create_knowledge_router
     from framework.server.teacher_service import create_teacher_router
     from framework.server.ai_provider import create_ai_router
-    
+    from framework.server.cross_subject_router import create_cross_subject_router
+    from framework.server.adaptive_ai_router import create_adaptive_ai_router
+    from framework.server.cross_subject_service import CrossSubjectEngine
+
+    # 跨学科迁移引擎（单例，共享给 adaptive AI）
+    cross_engine = CrossSubjectEngine(data_dir)
+
     app.include_router(create_student_router(data_dir), tags=["学生"])
     app.include_router(create_analytics_router(data_dir), tags=["学习分析"])
     app.include_router(create_knowledge_router(data_dir, plugin_dir), tags=["知识图谱"])
     app.include_router(create_teacher_router(data_dir), tags=["教师看板"])
     app.include_router(create_ai_router(ai_cfg, manifest), tags=["AI"])
+    app.include_router(create_cross_subject_router(data_dir), tags=["跨学科"])
+    app.include_router(create_adaptive_ai_router(cross_engine), tags=["自适应AI"])
     
     # 额外路由（学科特有）
     if extra_routes:
